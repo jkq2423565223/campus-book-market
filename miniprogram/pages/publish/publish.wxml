@@ -1,0 +1,40 @@
+<view class="page">
+  <view class="card">
+    <view class="field">
+      <text class="label">书名 *</text>
+      <input class="input" placeholder="请输入书名" value="{{form.title}}" bindinput="onInput" data-k="title" />
+    </view>
+    <view class="field">
+      <text class="label">作者</text>
+      <input class="input" placeholder="选填" value="{{form.author}}" bindinput="onInput" data-k="author" />
+    </view>
+    <view class="field">
+      <text class="label">价格（元）*</text>
+      <input class="input" type="digit" placeholder="如 25.5" value="{{form.price}}" bindinput="onInput" data-k="price" />
+    </view>
+    <view class="field">
+      <text class="label">品相</text>
+      <picker bindchange="onCondition" value="{{condIndex}}" range="{{conditions}}">
+        <view class="input picker">{{conditions[condIndex]}} ▾</view>
+      </picker>
+    </view>
+    <view class="field">
+      <text class="label">分类</text>
+      <picker bindchange="onCategory" value="{{catIndex}}" range="{{catNames}}">
+        <view class="input picker">{{catNames[catIndex] || '请选择'}} ▾</view>
+      </picker>
+    </view>
+    <view class="field">
+      <text class="label">ISBN / 简介</text>
+      <textarea class="input textarea" placeholder="介绍一下书的状况、交易地点等" value="{{form.description}}" bindinput="onInput" data-k="description" />
+    </view>
+    <button class="btn ai-btn" loading="{{aiBusy}}" bindtap="aiSuggest">🤖 AI 帮我填（推荐分类 + 估价）</button>
+    <view wx:if="{{aiResult}}" class="ai-result">
+      <view class="ai-line">推荐分类：<text class="ai-hl">{{aiResult.cat}}</text> <text class="ai-apply" bindtap="applyCat">采用</text></view>
+      <view class="ai-line">建议售价：<text class="ai-hl">{{aiResult.low}} – {{aiResult.high}}</text> 元 <text class="ai-apply" bindtap="applyPrice">采用 {{aiResult.suggested}}</text></view>
+      <view class="ai-hint">{{aiResult.hint}}</view>
+    </view>
+    <button class="btn block" loading="{{busy}}" bindtap="doPublish">发布</button>
+    <view class="muted" style="text-align:center;margin-top:20rpx">发布后在书市中可见，支持网页端同步浏览</view>
+  </view>
+</view>

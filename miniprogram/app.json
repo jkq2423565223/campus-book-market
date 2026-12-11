@@ -1,0 +1,54 @@
+{
+  "pages": [
+    "pages/books/books",
+    "pages/login/login",
+    "pages/detail/detail",
+    "pages/orders/orders",
+    "pages/chat/chat",
+    "pages/favorites/favorites",
+    "pages/mine/mine",
+    "pages/publish/publish",
+    "pages/review/review"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#4c6ef5",
+    "navigationBarTextStyle": "white",
+    "navigationBarTitleText": "校园二手书",
+    "backgroundColor": "#f5f6fa",
+    "enablePullDownRefresh": false
+  },
+  "tabBar": {
+    "color": "#868e96",
+    "selectedColor": "#4c6ef5",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/books/books",
+        "text": "书市",
+        "iconPath": "images/tab-books.png",
+        "selectedIconPath": "images/tab-books-on.png"
+      },
+      {
+        "pagePath": "pages/orders/orders",
+        "text": "订单",
+        "iconPath": "images/tab-orders.png",
+        "selectedIconPath": "images/tab-orders-on.png"
+      },
+      {
+        "pagePath": "pages/chat/chat",
+        "text": "消息",
+        "iconPath": "images/tab-chat.png",
+        "selectedIconPath": "images/tab-chat-on.png"
+      },
+      {
+        "pagePath": "pages/mine/mine",
+        "text": "我的",
+        "iconPath": "images/tab-mine.png",
+        "selectedIconPath": "images/tab-mine-on.png"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

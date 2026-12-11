@@ -1,0 +1,38 @@
+<view class="page">
+  <view wx:if="{{!logged}}" class="card">
+    <view class="empty" style="padding:60rpx 20rpx">
+      <text class="icon">👤</text>
+      <view>登录后查看个人信息</view>
+      <button class="btn" style="margin-top:24rpx;width:320rpx" bindtap="goLogin">去登录</button>
+    </view>
+  </view>
+
+  <block wx:else>
+    <view class="card profile">
+      <view class="avatar">{{user.nickname ? user.nickname[0] : '书'}}</view>
+      <view class="grow">
+        <view class="name">{{user.nickname || '同学'}}</view>
+        <view class="muted" style="margin-top:8rpx">学号 {{user.student_id || '—'}}</view>
+      </view>
+      <view wx:if="{{user.is_student_verified}}" class="tag green">已认证</view>
+    </view>
+
+    <view class="card stats">
+      <view class="stat"><view class="num">{{user.credit_score != null ? user.credit_score : '—'}}</view><view class="muted">信用分</view></view>
+      <view class="stat"><view class="num">{{myBooks}}</view><view class="muted">我的书</view></view>
+      <view class="stat"><view class="num">{{avgRating || '—'}}</view><view class="muted">平均评分</view></view>
+    </view>
+
+    <view class="card">
+      <view class="cell" bindtap="goChat"><text>💬 消息中心</text><text class="arrow">›</text></view>
+      <view class="cell" bindtap="goMyBooks"><text>📖 我发布的书</text><text class="arrow">›</text></view>
+      <view class="cell" bindtap="goFav"><text>⭐ 我的收藏</text><text class="arrow">›</text></view>
+      <view class="cell" bindtap="goMyReviews"><text>💬 收到的评价</text><text class="arrow">›</text></view>
+      <view class="cell" bindtap="goPublish"><text>＋ 发布书籍</text><text class="arrow">›</text></view>
+      <view class="cell" bindtap="goVerify"><text>🎓 学生认证</text><text class="arrow">›</text></view>
+    </view>
+
+    <button class="btn danger block" bindtap="doLogout">退出登录</button>
+    <view class="muted" style="text-align:center;margin-top:30rpx">校园二手书交易平台 · 课程设计</view>
+  </block>
+</view>

@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>校园二手书交易平台</title>
+  <meta name="theme-color" content="#4c6ef5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="校园二手书" />
+  <link rel="apple-touch-icon" href="/static/icons/icon-192.png" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+  <script>
+    (function () {
+      var q = location.search || "";
+      var l = document.createElement("link");
+      l.rel = "manifest"; l.href = "/manifest.json" + q;
+      document.head.appendChild(l);
+      var a = document.querySelector('link[rel="apple-touch-icon"]');
+      if (a && q) a.href = a.getAttribute("href") + q;
+    })();
+  </script>
+</head>
+<body>
+  <div class="layout">
+    <!-- 左侧功能列表 -->
+    <aside class="sidebar">
+      <div class="sb-brand"><span class="logo">📚</span><span>二手书平台</span></div>
+      <nav class="sb-nav">
+        <div class="nav-item active" data-view="browse"><span class="ico">🔍</span>浏览书籍</div>
+        <div class="nav-item" data-view="publish"><span class="ico">➕</span>发布书籍</div>
+        <div class="nav-item" data-view="mine"><span class="ico">📦</span>我的发布</div>
+        <div class="nav-item" data-view="orders"><span class="ico">📑</span>我的订单</div>
+        <div class="nav-item" data-view="message"><span class="ico">💬</span>消息中心<span class="nav-badge hidden" id="msg-badge">0</span></div>
+        <div class="nav-item" data-view="profile"><span class="ico">👤</span>个人中心</div>
+        <div class="sb-divider"></div>
+        <div class="sb-section">更多功能</div>
+        <div class="nav-item" data-view="favorite"><span class="ico">⭐</span>我的收藏</div>
+        <div class="nav-item hidden" id="nav-admin" data-view="admin"><span class="ico">🛡️</span>管理员后台</div>
+      </nav>
+
+      <div class="sb-user">
+        <div class="sb-avatar" id="sb-avatar">?</div>
+        <div class="sb-uinfo">
+          <div class="sb-uname" id="sb-uname">用户</div>
+          <div class="sb-uid" id="sb-uid"></div>
+        </div>
+      </div>
+      <button class="sb-logout" onclick="doLogout()">退出登录</button>
+    </aside>
+
+    <!-- 右侧主内容 -->
+    <main class="main">
+      <header class="topbar"><div class="crumb" id="crumb">浏览书籍</div></header>
+      <div class="content">
+
+        <!-- 浏览书籍 -->
+        <section class="view active" id="view-browse">
+          <div class="reco-strip">
+            <div class="reco-head">
+              <span class="reco-title">✨ 为你推荐</span>
+              <span class="reco-sub" id="reco-sub">根据你的兴趣智能推荐</span>
+            </div>
+            <div id="reco-list" class="book-grid"></div>
+          </div>
+          <div class="toolbar">
+            <input id="q_keyword" class="inp" placeholder="搜索书名 / 作者 / ISBN，或试试「严蔚敏数据结构」" />
+            <label class="ai-switch" title="用语义相似度匹配，能找到写法不一致的书">
+              <input type="checkbox" id="q_ai" onchange="toggleAiSearch()" />
+              <span>🤖 AI 语义搜索</span>
+            </label>
+            <select id="q_cat" class="inp"><option value="">全部分类</option></select>
+            <select id="q_cond" class="inp">
+              <option value="">任意品相</option>
+              <option value="全新">全新</option>
+              <option value="几乎全新">几乎全新</option>
+              <option value="轻度使用">轻度使用</option>
+              <option value="明显使用痕迹">明显使用痕迹</option>
+              <option value="破损或缺页">破损或缺页</option>
+            </select>
+            <input id="q_min" class="inp" type="number" step="0.01" placeholder="最低价" style="max-width:100px;" />
+            <input id="q_max" class="inp" type="number" step="0.01" placeholder="最高价" style="max-width:100px;" />
+            <select id="q_sort" class="inp" style="max-width:150px;">
+              <option value="newest">最新发布</option>
+              <option value="price_asc">价格从低到高</option>
+              <option value="price_desc">价格从高到低</option>
+            </select>
+            <button class="btn-primary" onclick="doSearch()">搜索</button>
+          </div>
+          <div id="book-list" class="book-grid"></div>
+        </section>
+
+        <!-- 发布 / 编辑书籍 -->
+        <section class="view" id="view-publish">
+          <h2 id="publish-title">发布新书籍</h2>
+          <form id="publish-form" class="form-grid" onsubmit="return submitBook(event)">
+            <div class="row2">
+              <div>
+                <label class="field">书名 *</label>
+                <input id="bk_title" class="inp" placeholder="如 计算机网络（第8版）" />
+              </div>
+              <div>
+                <label class="field">作者</label>
+                <input id="bk_author" class="inp" placeholder="作者" />
+              </div>
+            </div>
+            <div class="row2">
+              <div>
+                <label class="field">ISBN</label>
+                <input id="bk_isbn" class="inp" placeholder="选填" />
+              </div>
+              <div>
+                <label class="field">分类</label>
+                <select id="bk_cat" class="inp"><option value="">请选择</option></select>
+              </div>
+            </div>
+            <div class="ai-assist">
+              <button type="button" class="btn-ghost" onclick="aiSuggest()">🤖 AI 帮我填（推荐分类 + 估价）</button>
+              <div id="ai-assist-result" class="ai-result hidden"></div>
+            </div>
+            <div class="row2">
+              <div>
+                <label class="field">售价(元) *</label>
+                <input id="bk_price" class="inp" type="number" step="0.01" placeholder="如 25" />
+              </div>
+              <div>
+                <label class="field">原价(元)</label>
+                <input id="bk_oprice" class="inp" type="number" step="0.01" placeholder="选填" />
+              </div>
+            </div>
+            <div class="row2">
+              <div>
+                <label class="field">品相</label>
+                <select id="bk_cond" class="inp">
+                  <option value="全新">全新</option>
+                  <option value="几乎全新" selected>几乎全新</option>
+                  <option value="轻度使用">轻度使用</option>
+                  <option value="明显使用痕迹">明显使用痕迹</option>
+                  <option value="破损或缺页">破损或缺页</option>
+                </select>
+              </div>
+              <div>
+                <label class="field">交易地点</label>
+                <input id="bk_campus" class="inp" placeholder="如 中心校区图书馆" />
+              </div>
+            </div>
+            <label class="field">封面图（选填）</label>
+            <div class="cover-upload">
+              <input type="file" id="bk_cover_file" accept="image/*" hidden onchange="onCoverChange(event)" />
+              <button type="button" class="btn-ghost" onclick="document.getElementById('bk_cover_file').click()">📷 选择图片</button>
+              <span id="bk_cover_name" class="cover-name"></span>
+              <button type="button" class="btn-danger hidden" id="bk_cover_remove" onclick="removeCover()">移除</button>
+              <div class="cover-preview hidden" id="bk_cover_preview"></div>
+              <input type="hidden" id="bk_cover" />
+            </div>
+            <label class="field">书籍描述</label>
+            <textarea id="bk_desc" class="inp" placeholder="成色、笔记情况、交易方式等"></textarea>
+            <div class="actions">
+              <button type="submit" class="btn-primary" id="publish-btn">发布书籍</button>
+              <button type="button" class="btn-ghost hidden" id="publish-cancel" onclick="cancelEdit()">取消编辑</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- 我的发布 -->
+        <section class="view" id="view-mine">
+          <div class="view-head">
+            <h2>我的发布</h2>
+            <button class="btn-ghost" onclick="loadMine()">刷新</button>
+          </div>
+          <div id="mine-list" class="book-grid"></div>
+        </section>
+
+        <!-- 我的订单 -->
+        <section class="view" id="view-orders">
+          <div class="view-head">
+            <h2>我的订单</h2>
+            <div class="tabs">
+              <button class="tab active" id="tab-buyer" onclick="switchOrderTab('buyer')">我买的</button>
+              <button class="tab" id="tab-seller" onclick="switchOrderTab('seller')">我卖的</button>
+            </div>
+          </div>
+          <div id="order-list" class="order-list"></div>
+        </section>
+
+        <!-- 个人中心 -->
+        <section class="view" id="view-profile">
+          <h2>个人中心</h2>
+          <div id="profile-card" class="profile-card">加载中…</div>
+
+          <!-- 学生认证 -->
+          <h3>学生认证（校园卡）</h3>
+          <div class="form-grid" id="verify-card">
+            <div class="field" style="font-weight:600;">认证状态：<span id="verify-status">加载中…</span></div>
+            <div id="verify-note" class="verify-note" style="display:none;"></div>
+            <label class="field">校园卡照片（选填，上传后便于审核）</label>
+            <div class="cover-upload">
+              <input type="file" id="vc_image_file" accept="image/*" hidden onchange="onCardChange(event)" />
+              <button type="button" class="btn-ghost" onclick="document.getElementById('vc_image_file').click()">📷 选择校园卡图片</button>
+              <span id="vc_image_name" class="cover-name"></span>
+              <button type="button" class="btn-danger hidden" id="vc_image_remove" onclick="removeCard()">移除</button>
+              <div class="cover-preview hidden" id="vc_image_preview"></div>
+              <input type="hidden" id="vc_image" />
+            </div>
+            <button type="button" class="btn-ghost" id="vc-ocr-btn" onclick="doOcr()" style="align-self:flex-start;">🤖 OCR 智能识别（自动提取姓名/学号）</button>
+            <div class="row2">
+              <div><label class="field">真实姓名</label><input id="vc_name" class="inp" placeholder="与校园卡一致" /></div>
+              <div><label class="field">学号</label><input id="vc_sid" class="inp" placeholder="校园卡学号" /></div>
+            </div>
+            <div class="actions">
+              <button type="button" class="btn-primary" onclick="submitVerify()">提交认证</button>
+            </div>
+          </div>
+
+          <h3>修改密码</h3>
+          <form class="form-grid" onsubmit="return doChangePwd(event)" style="box-shadow:none;padding-left:0;padding-right:0;">
+            <div class="row2">
+              <div><label class="field">原密码</label><input id="old_pwd" type="password" class="inp" placeholder="原密码" /></div>
+              <div><label class="field">新密码</label><input id="new_pwd" type="password" class="inp" placeholder="6-64 位" /></div>
+            </div>
+            <div class="actions"><button type="submit" class="btn-primary">保存修改</button></div>
+          </form>
+        </section>
+
+        <!-- 我的收藏 -->
+        <section class="view" id="view-favorite">
+          <div class="view-head">
+            <h2>我的收藏</h2>
+            <button class="btn-ghost" onclick="loadFavorites()">刷新</button>
+          </div>
+          <div id="favorite-list" class="book-grid"></div>
+        </section>
+
+        <!-- 消息中心：会话列表 + 聊天面板 -->
+        <section class="view" id="view-message">
+          <div class="msg-layout">
+            <div class="msg-side">
+              <div class="msg-side-head"><span>会话列表</span><button class="btn-ghost" onclick="loadConversations()">刷新</button></div>
+              <div id="conv-list" class="conv-list">加载中…</div>
+            </div>
+            <div class="msg-main">
+              <div id="chat-head" class="chat-head">选择左侧会话开始沟通</div>
+              <div id="chat-body" class="chat-body"><div class="chat-empty">💬 还没有选中会话<br /><span>下单后即可在这里与对方沟通</span></div></div>
+              <div id="chat-input" class="chat-input hidden">
+                <input id="chat_text" class="inp" placeholder="输入消息，回车发送…" onkeydown="if(event.key==='Enter'){event.preventDefault();sendChat();}" />
+                <button class="btn-primary" onclick="sendChat()">发送</button>
+              </div>
+            </div>
+          </div>
+        </section>
+        <!-- 管理员后台：数据看板 + 认证审核 -->
+        <section class="view" id="view-admin">
+          <div class="view-head">
+            <h2>🛡️ 管理员后台</h2>
+            <div class="tabs">
+              <button class="tab active" id="tab-dash" onclick="switchAdminTab('dash')">📊 数据看板</button>
+              <button class="tab" id="tab-verify" onclick="switchAdminTab('verify')">学生认证审核</button>
+              <button class="tab" id="tab-users" onclick="switchAdminTab('users')">👥 用户管理</button>
+            </div>
+            <button class="btn-ghost" id="dash-refresh" onclick="loadDashboard()">刷新</button>
+          </div>
+
+          <div id="admin-dash">
+            <div id="kpi-row" class="kpi-row"></div>
+            <div class="chart-grid">
+              <div class="chart-card wide">
+                <div class="chart-head"><b>近 7 天平台活跃趋势</b><span class="chart-note">新增订单 / 新增书籍</span></div>
+                <div id="chart-trend" class="chart-body"></div>
+              </div>
+              <div class="chart-card">
+                <div class="chart-head"><b>订单状态分布</b></div>
+                <div id="chart-donut" class="chart-body"></div>
+              </div>
+              <div class="chart-card">
+                <div class="chart-head"><b>书籍分类分布</b></div>
+                <div id="chart-category" class="chart-body"></div>
+              </div>
+              <div class="chart-card">
+                <div class="chart-head"><b>在售书价格区间</b></div>
+                <div id="chart-price" class="chart-body"></div>
+              </div>
+              <div class="chart-card">
+                <div class="chart-head"><b>近 6 个月交易趋势</b></div>
+                <div id="chart-monthly" class="chart-body"></div>
+              </div>
+              <div class="chart-card wide">
+                <div class="chart-head"><b>热门书籍 Top 5</b><span class="chart-note">按浏览量</span></div>
+                <div id="chart-top" class="chart-body"></div>
+              </div>
+            </div>
+            <div class="chart-card wide chart-recent">
+              <div class="chart-head"><b>最近订单</b></div>
+              <div id="chart-recent" class="chart-body"></div>
+            </div>
+            <div class="dash-foot" id="dash-generated"></div>
+          </div>
+
+          <div id="admin-verify" class="hidden">
+            <div id="admin-list" class="verify-list">加载中…</div>
+          </div>
+
+          <div id="admin-users" class="hidden">
+            <div class="users-bar">
+              <input class="inp" id="user-q" placeholder="搜索学号 / 昵称 / 邮箱" onkeydown="if(event.key==='Enter')loadAdminUsers()" />
+              <button class="btn-ghost" onclick="loadAdminUsers()">搜索</button>
+              <span class="users-tip" id="users-count"></span>
+            </div>
+            <div class="chart-card" style="padding:0;overflow-x:auto;">
+              <table class="dash-table user-table">
+                <thead><tr>
+                  <th>ID</th><th>用户</th><th>学号 / 邮箱</th><th>身份</th>
+                  <th>认证</th><th>发布 / 买入 / 卖出</th><th>状态</th><th>操作</th>
+                </tr></thead>
+                <tbody id="user-rows"><tr><td colspan="8" style="text-align:center;color:#9aa4b2;padding:28px;">加载中…</td></tr></tbody>
+              </table>
+            </div>
+            <div class="users-note">💡 第一个管理员由命令行 <code>python make_admin.py 学号</code> 创建；之后在这里点「设为管理员」即可授权其他账号。不能修改自己的身份。</div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- 书籍详情弹窗 -->
+  <div class="modal" id="detail-modal" onclick="if(event.target===this)closeModal()">
+    <div class="modal-card">
+      <button class="modal-close" onclick="closeModal()">×</button>
+      <div id="detail-body"></div>
+    </div>
+  </div>
+
+  <!-- 订单详情弹窗 -->
+  <div class="modal" id="order-modal" onclick="if(event.target===this)closeOrderModal()">
+    <div class="modal-card">
+      <button class="modal-close" onclick="closeOrderModal()">×</button>
+      <div id="order-body"></div>
+    </div>
+  </div>
+
+  <div id="toast-box"></div>
+  <script src="/static/common.js"></script>
+  <script src="/static/charts.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

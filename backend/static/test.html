@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>校园二手书交易平台 · 注册登录联调</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: -apple-system, "Microsoft YaHei", sans-serif; background: #f5f6fa; margin: 0; padding: 24px; color: #222; }
+    h1 { font-size: 20px; }
+    .card { background: #fff; border-radius: 10px; padding: 18px 20px; margin-bottom: 16px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+    label { display: block; font-size: 13px; margin: 8px 0 4px; color: #555; }
+    input { width: 100%; padding: 8px 10px; border: 1px solid #dcdcdc; border-radius: 6px; font-size: 14px; }
+    button { margin-top: 10px; padding: 8px 14px; border: 0; border-radius: 6px; background: #4c6ef5; color: #fff; cursor: pointer; font-size: 14px; }
+    button.ghost { background: #868e96; }
+    pre { background: #1e1e2e; color: #cdd6f4; padding: 12px; border-radius: 6px; overflow:auto; font-size: 12px; max-height: 240px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .row > div { flex: 1; min-width: 220px; }
+    .hint { font-size: 12px; color: #888; margin-top: 4px; }
+
+    /* 浮层弹窗 toast */
+    #toast-box { position: fixed; top: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; }
+    .toast {
+      min-width: 200px; max-width: 320px; padding: 12px 16px; border-radius: 8px;
+      color: #fff; font-size: 14px; box-shadow: 0 4px 14px rgba(0,0,0,.18);
+      opacity: 0; transform: translateX(40px); transition: all .3s ease;
+    }
+    .toast.show { opacity: 1; transform: translateX(0); }
+    .toast.success { background: #2f9e44; }
+    .toast.error   { background: #e03131; }
+    .toast .t-title { font-weight: 600; margin-bottom: 2px; }
+    .toast .t-msg { font-size: 13px; opacity: .95; }
+  </style>
+</head>
+<body>
+  <h1>校园二手书交易平台 · 注册/登录联调页</h1>
+  <p class="hint">运行后端后访问：<code>/static/test.html</code>（调试页，可在本机或局域网任意设备打开）</p>
+  <div class="card" style="padding:12px 16px;">
+    <span>当前状态：</span>
+    <span id="status" style="font-weight:600;color:#e03131;">未登录</span>
+    <button class="ghost" style="margin-left:10px;margin-top:0;" onclick="clearLogin()">清除登录状态</button>
+  </div>
+
+  <div class="card">
+    <h3>注册</h3>
+    <div class="row">
+      <div>
+        <label>学号</label><input id="reg_sid" placeholder="如 202301001" />
+        <label>昵称</label><input id="reg_name" placeholder="展示昵称" />
+      </div>
+      <div>
+        <label>邮箱</label><input id="reg_email" placeholder="xxx@school.edu.cn" />
+        <label>密码</label><input id="reg_pwd" type="password" placeholder="6-64位" />
+      </div>
+    </div>
+    <button onclick="doRegister()">注册</button>
+  </div>
+
+  <div class="card">
+    <h3>登录</h3>
+    <label>账号（学号或邮箱）</label><input id="login_id" placeholder="学号 / 邮箱" />
+    <label>密码</label><input id="login_pwd" type="password" />
+    <button onclick="doLogin()">登录</button>
+    <p class="hint">登录后 access_token 会被自动用于"我的信息"和"改密"。</p>
+  </div>
+
+  <div class="card">
+    <h3>已登录操作</h3>
+    <button onclick="doMe()">我的信息 (GET /me)</button>
+    <button class="ghost" onclick="doLogout()">退出登录</button>
+    <div class="row" style="margin-top:10px;">
+      <div>
+        <label>原密码</label><input id="old_pwd" type="password" />
+        <label>新密码</label><input id="new_pwd" type="password" />
+        <button onclick="doChangePwd()">修改密码</button>
+      </div>
+      <div>
+        <label>邮箱</label><input id="vc_email" placeholder="用于收验证码的邮箱" />
+        <button onclick="doSendCode()">发送验证码</button>
+        <label>验证码</label><input id="vc_code" placeholder="开发模式直接返回在下方" />
+        <button class="ghost" onclick="doVerify()">验证邮箱</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>发布书籍</h3>
+    <p class="hint">需先登录。封面图先填图片地址（如 https://.../cover.jpg），后续可接入上传。</p>
+    <div class="row">
+      <div>
+        <label>书名 *</label><input id="bk_title" placeholder="如 计算机网络（第8版）" />
+        <label>作者</label><input id="bk_author" placeholder="作者" />
+        <label>ISBN</label><input id="bk_isbn" placeholder="选填" />
+        <label>售价(元) *</label><input id="bk_price" type="number" step="0.01" placeholder="如 25" />
+      </div>
+      <div>
+        <label>原价(元)</label><input id="bk_oprice" type="number" step="0.01" placeholder="选填" />
+        <label>品相</label>
+        <select id="bk_cond">
+          <option value="全新">全新</option>
+          <option value="几乎全新" selected>几乎全新</option>
+          <option value="轻度使用">轻度使用</option>
+          <option value="明显使用痕迹">明显使用痕迹</option>
+          <option value="破损或缺页">破损或缺页</option>
+        </select>
+        <label>分类</label><select id="bk_cat"></select>
+        <label>交易地点</label><input id="bk_campus" placeholder="如 中心校区图书馆" />
+      </div>
+    </div>
+    <label>封面图URL</label><input id="bk_cover" placeholder="https://.../cover.jpg（选填）" />
+    <label>书籍描述</label><textarea id="bk_desc" rows="3" style="width:100%;border:1px solid #dcdcdc;border-radius:6px;padding:8px;font-size:14px;"></textarea>
+    <button onclick="doPublishBook()">发布</button>
+  </div>
+
+  <div class="card">
+    <h3>浏览 / 搜索书籍</h3>
+    <div class="row">
+      <div>
+        <label>关键词</label><input id="q_keyword" placeholder="书名/作者/ISBN" />
+        <label>分类</label><select id="q_cat"><option value="">全部</option></select>
+        <label>品相</label>
+        <select id="q_cond">
+          <option value="">不限</option>
+          <option value="全新">全新</option>
+          <option value="几乎全新">几乎全新</option>
+          <option value="轻度使用">轻度使用</option>
+          <option value="明显使用痕迹">明显使用痕迹</option>
+          <option value="破损或缺页">破损或缺页</option>
+        </select>
+      </div>
+      <div>
+        <label>最低价</label><input id="q_min" type="number" step="0.01" placeholder="选填" />
+        <label>最高价</label><input id="q_max" type="number" step="0.01" placeholder="选填" />
+        <label>排序</label>
+        <select id="q_sort">
+          <option value="newest">最新发布</option>
+          <option value="price_asc">价格从低到高</option>
+          <option value="price_desc">价格从高到低</option>
+        </select>
+        <button onclick="doSearchBooks()">搜索</button>
+        <button class="ghost" onclick="doMyBooks()">我的发布</button>
+      </div>
+    </div>
+    <div id="book-list" style="margin-top:12px;display:flex;flex-wrap:wrap;gap:12px;"></div>
+  </div>
+
+  <div class="card">
+    <h3>详细响应（调试用）</h3>
+    <pre id="out">// 操作结果将显示在这里</pre>
+  </div>
+
+  <!-- 浮层弹窗容器 -->
+  <div id="toast-box"></div>
+
+  <script>
+    const BASE = "/api/auth";
+    // 用内存变量 + 持久化存储双保险；存储不可用时自动降级为仅内存
+    let accessToken = "";
+    let nickname = "";
+    function lsGet(k) { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } }
+    function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+    function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+    accessToken = lsGet("access_token");
+    nickname = lsGet("nickname");
+
+    /* 更新顶部登录状态徽标：以 localStorage 里的令牌为准（自愈） */
+    function updateStatus() {
+      const el = document.getElementById("status");
+      if (!el) return;
+      const tok = accessToken || lsGet("access_token");
+      const name = nickname || lsGet("nickname");
+      if (tok) {
+        el.style.color = "#2f9e44";
+        el.textContent = name ? ("已登录：" + name) : "已登录";
+      } else {
+        el.style.color = "#e03131";
+        el.textContent = "未登录";
+      }
+    }
+    function clearLogin() {
+      accessToken = ""; nickname = "";
+      lsDel("access_token");
+      lsDel("nickname");
+      updateStatus();
+      toast("已清除", "请重新注册或登录", "success");
+    }
+    updateStatus();
+    // 定时同步：无论何种原因漏更新，徽标都会自动跟随真实状态
+    setInterval(updateStatus, 400);
+
+    /* ---------- 浮层弹窗 ---------- */
+    function toast(title, msg, type = "success") {
+      const box = document.getElementById("toast-box");
+      const el = document.createElement("div");
+      el.className = "toast " + type;
+      el.innerHTML = '<div class="t-title">' + title + '</div>' +
+                     (msg ? '<div class="t-msg">' + msg + '</div>' : '');
+      box.appendChild(el);
+      // 触发进入动画
+      requestAnimationFrame(() => el.classList.add("show"));
+      // 2.6 秒后消失
+      setTimeout(() => {
+        el.classList.remove("show");
+        setTimeout(() => el.remove(), 300);
+      }, 2600);
+    }
+
+    function show(obj) {
+      document.getElementById("out").textContent = JSON.stringify(obj, null, 2);
+    }
+
+    async function core(url, opts, okTitle) {
+      const headers = Object.assign({ "Content-Type": "application/json" }, opts.headers || {});
+      if (accessToken) headers["X-App-Token"] = "Bearer " + accessToken;
+      let data = {};
+      try {
+        const res = await fetch(url, Object.assign({ headers }, opts));
+        try { data = await res.json(); } catch (e) {}
+        // 后端返回结构：{code, msg, data:{access_token, user}}
+        const payload = data.data || data;
+        if (payload.access_token) {
+          accessToken = payload.access_token;
+          lsSet("access_token", accessToken);
+        }
+        if (payload.user && payload.user.nickname) {
+          nickname = payload.user.nickname;
+          lsSet("nickname", nickname);
+        }
+        updateStatus();
+
+        if (res.ok && data.code === 0) {
+          toast(okTitle, data.msg || "", "success");
+        } else {
+          let errMsg = data.msg || ("HTTP " + res.status);
+          if (errMsg.indexOf("Missing Authorization Header") >= 0) {
+            errMsg = "请先注册或登录";
+          } else if (errMsg.indexOf("Token") >= 0 || res.status === 401) {
+            errMsg = "登录已失效，请重新登录";
+          }
+          toast(okTitle + "失败", errMsg, "error");
+        }
+        show({ status: res.status, body: data });
+        return data;
+      } catch (err) {
+        toast(okTitle + "失败", "网络错误：" + err.message, "error");
+        show({ error: String(err) });
+        return data;
+      }
+    }
+    // 认证接口（令牌在 data.data 层）
+    function api(path, opts = {}, okTitle = "成功") {
+      return core(BASE + path, opts, okTitle);
+    }
+    // 书籍接口
+    const BOOKS = "/api/books";
+    function bkApi(path, opts = {}, okTitle = "成功") {
+      return core(BOOKS + path, opts, okTitle);
+    }
+
+    const v = (id) => document.getElementById(id).value;
+
+    function doRegister() {
+      api("/register", { method: "POST", body: JSON.stringify({
+        student_id: v("reg_sid"), nickname: v("reg_name"),
+        email: v("reg_email"), password: v("reg_pwd")
+      })}, "注册");
+    }
+    function doLogin() {
+      api("/login", { method: "POST", body: JSON.stringify({
+        identifier: v("login_id"), password: v("login_pwd")
+      })}, "登录");
+    }
+    function doMe() { api("/me", {}, "获取信息"); }
+    function doLogout() {
+      api("/logout", { method: "POST" }, "退出登录").then(() => {
+        accessToken = ""; nickname = "";
+        lsDel("access_token");
+        lsDel("nickname");
+        updateStatus();
+      });
+    }
+    function doChangePwd() {
+      api("/change-password", { method: "POST", body: JSON.stringify({
+        old_password: v("old_pwd"), new_password: v("new_pwd")
+      })}, "修改密码");
+    }
+    function doSendCode() {
+      api("/send-verify-code", { method: "POST", body: JSON.stringify({ email: v("vc_email") })}, "发送验证码")
+        .then(d => {
+          const code = (d.data && d.data.data && d.data.data.code) || (d.data && d.data.code);
+          if (code) document.getElementById("vc_code").value = code;
+        });
+    }
+    function doVerify() {
+      api("/verify-email", { method: "POST", body: JSON.stringify({
+        email: v("vc_email"), code: v("vc_code")
+      })}, "验证邮箱");
+    }
+
+    /* ---------- 书籍模块 ---------- */
+    // 页面加载时拉取分类，填充两个下拉框
+    function loadCategories() {
+      fetch(BOOKS + "/categories").then(r => r.json()).then(d => {
+        if (d.code !== 0) return;
+        const sel1 = document.getElementById("bk_cat");
+        const sel2 = document.getElementById("q_cat");
+        [sel1, sel2].forEach(sel => {
+          d.data.forEach(c => {
+            const o = document.createElement("option");
+            o.value = c.id; o.textContent = c.name;
+            sel.appendChild(o);
+            (c.children || []).forEach(ch => {
+              const o2 = document.createElement("option");
+              o2.value = ch.id; o2.textContent = "　└ " + ch.name;
+              sel.appendChild(o2);
+            });
+          });
+        });
+      });
+    }
+    loadCategories();
+
+    function doPublishBook() {
+      const body = {
+        title: v("bk_title").trim(),
+        author: v("bk_author").trim(),
+        isbn: v("bk_isbn").trim(),
+        price: v("bk_price"),
+        original_price: v("bk_oprice") || null,
+        condition: v("bk_cond"),
+        category_id: v("bk_cat") ? Number(v("bk_cat")) : null,
+        campus: v("bk_campus").trim(),
+        cover_url: v("bk_cover").trim(),
+        description: v("bk_desc").trim(),
+      };
+      if (!body.title) { toast("发布失败", "书名不能为空", "error"); return; }
+      if (!body.price || Number(body.price) <= 0) { toast("发布失败", "请填写有效价格", "error"); return; }
+      bkApi("", { method: "POST", body: JSON.stringify(body) }, "发布书籍");
+    }
+
+    function renderBooks(items) {
+      const box = document.getElementById("book-list");
+      box.innerHTML = "";
+      if (!items || !items.length) {
+        box.innerHTML = '<p class="hint">没有找到书籍，换个筛选条件试试。</p>';
+        return;
+      }
+      items.forEach(b => {
+        const card = document.createElement("div");
+        card.style.cssText = "width:200px;border:1px solid #eee;border-radius:8px;padding:10px;background:#fff;";
+        card.innerHTML =
+          (b.cover_url ? '<img src="' + b.cover_url + '" style="width:100%;height:120px;object-fit:cover;border-radius:6px;" onerror="this.style.display=\'none\'">' : '<div style="width:100%;height:120px;background:#eef;border-radius:6px;"></div>') +
+          '<div style="font-weight:600;margin:6px 0 2px;">' + escapeHtml(b.title) + '</div>' +
+          '<div style="color:#666;font-size:12px;">' + escapeHtml(b.author || "未知作者") + '</div>' +
+          '<div style="color:#e8590c;font-weight:600;margin-top:4px;">¥' + (b.price != null ? Number(b.price).toFixed(2) : "") + '</div>' +
+          '<div style="color:#888;font-size:12px;margin-top:2px;">' + escapeHtml(b.condition || "") + (b.campus ? (" · " + escapeHtml(b.campus)) : "") + '</div>' +
+          '<button class="ghost" style="margin-top:8px;font-size:12px;padding:4px 8px;" onclick="doDeleteBook(' + b.id + ')">下架</button>';
+        box.appendChild(card);
+      });
+    }
+    function escapeHtml(s) {
+      return String(s == null ? "" : s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function doSearchBooks() {
+      const p = new URLSearchParams();
+      if (v("q_keyword").trim()) p.set("keyword", v("q_keyword").trim());
+      if (v("q_cat")) p.set("category_id", v("q_cat"));
+      if (v("q_cond")) p.set("condition", v("q_cond"));
+      if (v("q_min")) p.set("min_price", v("q_min"));
+      if (v("q_max")) p.set("max_price", v("q_max"));
+      if (v("q_sort")) p.set("sort", v("q_sort"));
+      fetch(BOOKS + "?" + p.toString()).then(r => r.json()).then(d => {
+        if (d.code === 0) { renderBooks(d.data.items); toast("搜索完成", "共 " + d.data.total + " 本", "success"); }
+        else toast("搜索失败", d.msg || "HTTP " + d.status, "error");
+        show(d);
+      });
+    }
+
+    function doMyBooks() {
+      bkApi("/mine", {}, "我的发布").then(d => {
+        if (d.code === 0) renderBooks(d.data.items);
+      });
+    }
+
+    function doDeleteBook(id) {
+      if (!confirm("确定下架这本书？")) return;
+      bkApi("/" + id, { method: "DELETE" }, "下架书籍").then(() => doMyBooks());
+    }
+  </script>
+</body>
+</html>

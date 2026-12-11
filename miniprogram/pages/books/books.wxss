@@ -1,0 +1,28 @@
+.searchbar { display: flex; gap: 16rpx; margin-bottom: 20rpx; }
+.search-input { flex: 1; background: #fff; border-radius: 14rpx; padding: 18rpx 24rpx; font-size: 28rpx; }
+.search-btn { background: var(--primary); color: #fff; border-radius: 14rpx; padding: 18rpx 28rpx; font-size: 28rpx; }
+
+.cats { white-space: nowrap; margin-bottom: 16rpx; }
+.cat { display: inline-block; padding: 12rpx 26rpx; background: #fff; color: #495057; border-radius: 999rpx; font-size: 26rpx; margin-right: 14rpx; }
+.cat.active { background: var(--primary); color: #fff; }
+
+.sortbar { display: flex; gap: 12rpx; margin-bottom: 20rpx; }
+.sort { padding: 10rpx 22rpx; background: #fff; border-radius: 12rpx; font-size: 24rpx; color: var(--muted); }
+.sort.active { background: #edf2ff; color: var(--primary); font-weight: 600; }
+
+.book { display: flex; gap: 20rpx; align-items: stretch; }
+.cover { width: 160rpx; height: 210rpx; border-radius: 12rpx; background: #f1f3f5; flex-shrink: 0; }
+.info { display: flex; flex-direction: column; }
+
+.fab { position: fixed; right: 40rpx; bottom: 60rpx; width: 100rpx; height: 100rpx; background: var(--primary); color: #fff; border-radius: 50%; font-size: 56rpx; line-height: 96rpx; text-align: center; box-shadow: 0 8rpx 24rpx rgba(76,110,245,0.4); }
+
+.ai-toggle {
+  margin: 16rpx 24rpx 0; padding: 16rpx 20rpx; border-radius: 12rpx;
+  background: #f4f7ff; border: 2rpx solid #d9e2f5; color: #4c6ef5;
+  font-size: 24rpx; text-align: center;
+}
+.ai-toggle.on { background: #4c6ef5; color: #fff; border-color: #4c6ef5; }
+.ai-match {
+  font-size: 20rpx; color: #4c6ef5; background: #e9efff;
+  padding: 4rpx 12rpx; border-radius: 20rpx;
+}

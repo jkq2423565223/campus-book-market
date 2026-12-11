@@ -1,0 +1,48 @@
+<view class="page login-page">
+  <view class="brand">
+    <view class="logo">📚</view>
+    <view class="brand-title">校园二手书交易平台</view>
+    <view class="muted">让每一本书，遇见下一位读者</view>
+  </view>
+
+  <view class="card">
+    <view class="segment">
+      <view class="item {{mode === 'login' ? 'active' : ''}}" bindtap="setMode" data-mode="login">登录</view>
+      <view class="item {{mode === 'register' ? 'active' : ''}}" bindtap="setMode" data-mode="register">注册</view>
+    </view>
+
+    <block wx:if="{{mode === 'login'}}">
+      <view class="field">
+        <text class="label">学号或邮箱</text>
+        <input class="input" placeholder="请输入学号或邮箱" value="{{identifier}}" bindinput="onInput" data-k="identifier" />
+      </view>
+      <view class="field">
+        <text class="label">密码</text>
+        <input class="input" password placeholder="请输入密码" value="{{password}}" bindinput="onInput" data-k="password" />
+      </view>
+      <button class="btn block" loading="{{busy}}" bindtap="doLogin">登 录</button>
+    </block>
+
+    <block wx:else>
+      <view class="field">
+        <text class="label">学号（6-20 位字母或数字）</text>
+        <input class="input" placeholder="如 2024900334" value="{{studentId}}" bindinput="onInput" data-k="studentId" />
+      </view>
+      <view class="field">
+        <text class="label">昵称</text>
+        <input class="input" placeholder="怎么称呼你" value="{{nickname}}" bindinput="onInput" data-k="nickname" />
+      </view>
+      <view class="field">
+        <text class="label">邮箱</text>
+        <input class="input" type="text" placeholder="name@example.com" value="{{email}}" bindinput="onInput" data-k="email" />
+      </view>
+      <view class="field">
+        <text class="label">密码（6-64 位）</text>
+        <input class="input" password placeholder="请设置密码" value="{{password}}" bindinput="onInput" data-k="password" />
+      </view>
+      <button class="btn block" loading="{{busy}}" bindtap="doRegister">注 册</button>
+    </block>
+
+    <view class="muted" style="text-align:center;margin-top:20rpx">与网页版共用同一账号和数据</view>
+  </view>
+</view>

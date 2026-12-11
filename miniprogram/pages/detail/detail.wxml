@@ -1,0 +1,38 @@
+<view class="page" wx:if="{{book}}">
+  <image class="hero" src="{{book.coverImage}}" mode="aspectFill" />
+  <view class="card">
+    <view class="title">{{book.title}}</view>
+    <view class="muted" style="margin-top:12rpx">作者：{{book.author || '佚名'}}</view>
+    <view class="row wrap" style="margin-top:16rpx">
+      <text class="tag">{{book.conditionLabel}}</text>
+      <text class="tag gray">{{book.categoryName || '教材教辅'}}</text>
+      <text wx:if="{{book.isbn}}" class="tag gray">ISBN {{book.isbn}}</text>
+    </view>
+    <view class="row between" style="margin-top:24rpx">
+      <text class="price">¥{{book.priceText}}</text>
+      <text class="muted">{{book.statusText}}</text>
+    </view>
+    <view wx:if="{{book.description}}" class="desc">{{book.description}}</view>
+    <view wx:if="{{aiPriceText}}" class="ai-price">🤖 {{aiPriceText}}</view>
+  </view>
+
+  <view class="card">
+    <view class="section-title">卖家信息</view>
+    <view class="row between">
+      <view>
+        <view class="seller-name">{{book.sellerName || '匿名卖家'}}</view>
+        <view class="muted" style="margin-top:8rpx">信用分 {{book.sellerCredit}} · {{book.sellerVerified ? '已学生认证' : '未认证'}}</view>
+      </view>
+      <view wx:if="{{book.sellerId}}" class="btn ghost small" bindtap="goSellerReviews">查看评价</view>
+    </view>
+  </view>
+
+  <view class="bottom-bar">
+    <view class="fav" bindtap="toggleFav">
+      <view class="fav-icon">{{isFav ? '★' : '☆'}}</view>
+      <view class="fav-text">{{isFav ? '已收藏' : '收藏'}}</view>
+    </view>
+    <view class="buy-btn {{book.mine ? 'disabled' : ''}}" bindtap="doOrder">{{book.mine ? '自己的书' : '立即下单'}}</view>
+  </view>
+</view>
+<view wx:else class="loading">加载中…</view>

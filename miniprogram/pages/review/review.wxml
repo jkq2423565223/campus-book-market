@@ -1,0 +1,29 @@
+<view class="page">
+  <view wx:if="{{oid}}" class="card">
+    <view class="section-title">评价这笔交易</view>
+    <view class="stars">
+      <view wx:for="{{stars}}" wx:key="index" class="star {{index < rating ? 'on' : ''}}" bindtap="tapStar" data-n="{{index + 1}}">★</view>
+    </view>
+    <view class="tags">
+      <view wx:for="{{tags}}" wx:key="index" class="tag {{selTag === item ? '' : 'gray'}}" bindtap="tapTag" data-tag="{{item}}">{{item}}</view>
+    </view>
+    <textarea class="input textarea" placeholder="说说这次交易体验（选填）" value="{{content}}" bindinput="onContent" />
+    <button class="btn block" style="margin-top:20rpx" loading="{{busy}}" bindtap="doSubmit">提交评价</button>
+    <view class="muted" style="margin-top:16rpx">评价会影响对方信用分，每笔交易限评一次</view>
+  </view>
+
+  <view class="card">
+    <view class="section-title">{{title}}</view>
+    <view wx:if="{{loading}}" class="loading">加载中…</view>
+    <view wx:elif="{{!items.length}}" class="muted">暂无评价记录</view>
+    <view wx:for="{{items}}" wx:key="id" class="review">
+      <view class="row between">
+        <text class="reviewer">{{item.reviewer}}</text>
+        <text class="star-text">{{item.starText}}</text>
+      </view>
+      <view wx:if="{{item.tag}}" class="tag" style="margin-top:10rpx">{{item.tag}}</view>
+      <view wx:if="{{item.content}}" class="review-content">{{item.content}}</view>
+      <view class="muted" style="margin-top:10rpx">{{item.timeText}}</view>
+    </view>
+  </view>
+</view>

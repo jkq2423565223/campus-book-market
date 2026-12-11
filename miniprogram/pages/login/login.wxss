@@ -1,0 +1,8 @@
+.login-page { padding: 60rpx 32rpx 40rpx; }
+.brand { text-align: center; margin-bottom: 48rpx; }
+.logo { font-size: 100rpx; line-height: 1; margin-bottom: 20rpx; }
+.brand-title { font-size: 40rpx; font-weight: 600; color: var(--primary); margin-bottom: 12rpx; }
+.field .input { width: 100%; max-width: 100%; display: block; box-sizing: border-box; min-height: 100rpx; height: 100rpx; line-height: 100rpx; padding: 0 28rpx; font-size: 34rpx; }
+.field .label { font-size: 28rpx; margin-bottom: 14rpx; }
+/* 登录页卡片别被键盘挤压，留出足够的上下空间，并让输入框尽量占满宽度 */
+.login-page .card { padding: 36rpx 20rpx; }

@@ -1,0 +1,31 @@
+<view class="page">
+  <view class="head">
+    <view class="head-title">我的收藏</view>
+    <view class="head-sub">共 {{total}} 本书</view>
+  </view>
+
+  <view wx:if="{{loading}}" class="loading">加载中…</view>
+
+  <view wx:elif="{{!items.length}}" class="empty">
+    <text class="empty-icon">☆</text>
+    <view class="empty-title">还没有收藏的书</view>
+    <view class="muted" style="margin-top:12rpx">去书市逛逛，点书详情页的☆收藏</view>
+    <view class="btn" style="margin-top:32rpx;padding:16rpx 48rpx" bindtap="goBooks">去书市看看</view>
+  </view>
+
+  <view wx:else>
+    <view wx:for="{{items}}" wx:key="id" class="book card" bindtap="goDetail" data-id="{{item.id}}">
+      <image class="cover" src="{{item.coverImage}}" mode="aspectFill" lazy-load />
+      <view class="info grow">
+        <view class="title">{{item.title}}</view>
+        <view class="muted" style="margin-top:8rpx">{{item.author}} · {{item.conditionLabel}}</view>
+        <view class="row between" style="margin-top:16rpx">
+          <text class="price">¥{{item.priceText}}</text>
+          <text class="muted">{{item.sellerName}}</text>
+        </view>
+        <view wx:if="{{item.favoritedAt}}" class="fav-time">收藏于 {{item.favoritedAt}}</view>
+      </view>
+    </view>
+    <view class="loading">— 已经到底了 —</view>
+  </view>
+</view>

@@ -1,0 +1,17 @@
+.picker { line-height: 1.4; }
+.textarea { height: 180rpx; }
+
+.ai-btn {
+  background: #f4f7ff !important; color: #4c6ef5 !important;
+  border: 2rpx solid #d9e2f5; margin-bottom: 20rpx;
+}
+.ai-result {
+  background: #f8faff; border: 2rpx solid #d9e2f5; border-radius: 12rpx;
+  padding: 20rpx; margin-bottom: 20rpx; font-size: 26rpx; line-height: 1.9; color: #36435a;
+}
+.ai-hl { color: #4c6ef5; font-weight: 500; }
+.ai-apply {
+  display: inline-block; color: #fff; background: #4c6ef5;
+  padding: 2rpx 16rpx; border-radius: 20rpx; font-size: 22rpx; margin-left: 8rpx;
+}
+.ai-hint { font-size: 22rpx; color: #9aa4b2; margin-top: 8rpx; }

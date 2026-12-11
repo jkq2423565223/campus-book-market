@@ -1,0 +1,9 @@
+.profile { display: flex; align-items: center; gap: 20rpx; }
+.avatar { width: 100rpx; height: 100rpx; border-radius: 50%; background: var(--primary); color: #fff; font-size: 44rpx; text-align: center; line-height: 100rpx; flex-shrink: 0; }
+.name { font-size: 34rpx; font-weight: 600; }
+.stats { display: flex; }
+.stat { flex: 1; text-align: center; }
+.num { font-size: 40rpx; font-weight: 600; color: var(--primary); margin-bottom: 8rpx; }
+.cell { display: flex; justify-content: space-between; align-items: center; padding: 26rpx 0; border-bottom: 2rpx solid var(--border); font-size: 28rpx; }
+.cell:last-child { border-bottom: none; }
+.arrow { color: #adb5bd; font-size: 40rpx; line-height: 1; }

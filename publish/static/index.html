@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>校园二手书交易平台 · 登录</title>
+  <meta name="theme-color" content="#4c6ef5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="校园二手书" />
+  <link rel="apple-touch-icon" href="/static/icons/icon-192.png" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+  <script>
+    // 动态 PWA 清单：带上当前页面查询参数（在线分享链接的门禁参数），
+    // 手机「添加到主屏幕」后仍能正常启动。本机访问参数为空亦可用。
+    (function () {
+      var q = location.search || "";
+      var l = document.createElement("link");
+      l.rel = "manifest"; l.href = "/manifest.json" + q;
+      document.head.appendChild(l);
+      var a = document.querySelector('link[rel="apple-touch-icon"]');
+      if (a && q) a.href = a.getAttribute("href") + q;
+    })();
+  </script>
+</head>
+<body class="auth-page">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="brand">
+        <div class="brand-logo">📚</div>
+        <h1>校园二手书交易平台</h1>
+        <p>让旧书在校园里流动起来</p>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" data-tab="login" onclick="switchTab('login')">登录</button>
+        <button class="tab" data-tab="register" onclick="switchTab('register')">注册</button>
+      </div>
+
+      <!-- 登录 -->
+      <form id="form-login" class="auth-form" onsubmit="return doLogin(event)">
+        <label>学号 / 邮箱</label>
+        <input id="login_id" class="inp" placeholder="请输入学号或邮箱" autocomplete="username" />
+        <label>密码</label>
+        <input id="login_pwd" class="inp" type="password" placeholder="请输入密码" autocomplete="current-password" />
+        <button type="submit" class="btn-primary" style="width:100%;margin-top:18px;">登 录</button>
+        <p class="form-hint">还没有账号？<a href="javascript:switchTab('register')">立即注册</a></p>
+      </form>
+
+      <!-- 注册 -->
+      <form id="form-register" class="auth-form hidden" onsubmit="return doRegister(event)">
+        <label>学号</label>
+        <input id="reg_sid" class="inp" placeholder="如 202301001" />
+        <label>昵称</label>
+        <input id="reg_name" class="inp" placeholder="展示在平台的昵称" />
+        <label>邮箱</label>
+        <input id="reg_email" class="inp" placeholder="用于找回密码与通知" autocomplete="email" />
+        <label>密码</label>
+        <input id="reg_pwd" class="inp" type="password" placeholder="6-64 位" autocomplete="new-password" />
+        <button type="submit" class="btn-primary" style="width:100%;margin-top:18px;">注 册</button>
+        <p class="form-hint">已有账号？<a href="javascript:switchTab('login')">去登录</a></p>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast-box"></div>
+  <script src="/static/common.js"></script>
+  <script src="/static/index.js"></script>
+</body>
+</html>
